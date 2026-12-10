@@ -31,6 +31,7 @@ hf download BAAI/bge-reranker-v2-m3
 Loyiha ildizida (`NationalSTAT` va `manage.py` joylashgan katalogda) quyidagi buyruqni bajaring:
 
 ```bash
+python manage.py migrate      # faqat birinchi marta: ma'lumotlar bazasini yaratadi
 python manage.py runserver
 ```
 
@@ -90,7 +91,7 @@ Sinovlar `xodimlar_qollanmasi.pdf` (0.06 MB), `Masofaviy-talim-va-real-vaqt-vide
 
 **Vaqt:** 75.91 s
 
-![So'rov 1](screenshots/query_1_ish_haqi.png)
+![So'rov 1](screenshots/query_1_ish_haqi.jpg)
 
 ### 4.2. So'rov: `URL marshrutlarini boshqarish va video yuklash moduli`
 
@@ -98,7 +99,7 @@ Sinovlar `xodimlar_qollanmasi.pdf` (0.06 MB), `Masofaviy-talim-va-real-vaqt-vide
 
 **Vaqt:** 62.76 s
 
-![So'rov 2](screenshots/query_2_url_video.png)
+![So'rov 2](screenshots/query_2_url_video.jpg)
 
 ### 4.3. So'rov: `dam olishga necha kun beriladi`
 
@@ -106,7 +107,7 @@ Sinovlar `xodimlar_qollanmasi.pdf` (0.06 MB), `Masofaviy-talim-va-real-vaqt-vide
 
 **Vaqt:** 62.87 s
 
-![So'rov 3](screenshots/query_3_dam_olish.png)
+![So'rov 3](screenshots/query_3_dam_olish.jpg)
 
 ### 4.4. So'rov: `boshqa shaharga ishga yuborilganda xarajatlar`
 
@@ -114,7 +115,7 @@ Sinovlar `xodimlar_qollanmasi.pdf` (0.06 MB), `Masofaviy-talim-va-real-vaqt-vide
 
 **Vaqt:** 61.06 s
 
-![So'rov 4](screenshots/query_4_xizmat_safari.png)
+![So'rov 4](screenshots/query_4_xizmat_safari.jpg)
 
 ### 4.5. So'rov: `ishdan ketmoqchiman, nima qilaman`
 
@@ -122,7 +123,7 @@ Sinovlar `xodimlar_qollanmasi.pdf` (0.06 MB), `Masofaviy-talim-va-real-vaqt-vide
 
 **Vaqt:** 51.77 s
 
-![So'rov 5](screenshots/query_5_ishdan_ketish.png)
+![So'rov 5](screenshots/query_5_ishdan_ketish.jpg)
 
 ### 4.6. So'rov: `yangi xodimdan qanday hujjatlar so'raladi`
 
@@ -130,7 +131,7 @@ Sinovlar `xodimlar_qollanmasi.pdf` (0.06 MB), `Masofaviy-talim-va-real-vaqt-vide
 
 **Vaqt:** 59.73 s
 
-![So'rov 6](screenshots/query_6_yangi_xodim.png)
+![So'rov 6](screenshots/query_6_yangi_xodim.jpg)
 
 ### 4.7. So'rov: `uydan ishlash mumkinmi`
 
@@ -138,7 +139,7 @@ Sinovlar `xodimlar_qollanmasi.pdf` (0.06 MB), `Masofaviy-talim-va-real-vaqt-vide
 
 **Vaqt:** 67.59 s
 
-![So'rov 7](screenshots/query_7_uydan_ishlash.png)
+![So'rov 7](screenshots/query_7_uydan_ishlash.jpg)
 
 ### 4.8. So'rov: `o'z-o'zini tekshirish uchun javoblar`
 
@@ -146,7 +147,7 @@ Sinovlar `xodimlar_qollanmasi.pdf` (0.06 MB), `Masofaviy-talim-va-real-vaqt-vide
 
 **Vaqt:** 50.35 s
 
-![So'rov 8](screenshots/query_8_ozini_tekshirish.png)
+![So'rov 8](screenshots/query_8_ozini_tekshirish.jpg)
 
 ---
 
