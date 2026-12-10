@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NationalSTAT — PDF Qidiruv</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .loader {
+            border: 3px solid #e2e8f0;
+            border-top: 3px solid #2563eb;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col items-center justify-center py-10 px-4">
+
+    <div class="w-full max-w-3xl">
+        <div class="text-center mb-7">
+            <h1 class="text-3xl font-bold text-slate-900">PDF Hujjatlardan Ma'no Bo'yicha Qidiruv</h1>
+            <p class="text-sm text-slate-500 mt-1">BGE-M3 + BM25 + Reranker</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+            {% if error %}
+            <div class="mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form id="searchForm" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="search">
+
+                <!-- Sahifa markazida qidiruv so'zi -->
+                <div class="mb-5">
+                    <label for="query" class="block text-sm font-semibold text-slate-700 mb-2">
+                        Qanday so'z yoki ibora qidirmoqchisiz?
+                    </label>
+                    <input
+                        type="text"
+                        id="query"
+                        name="query"
+                        value="{{ query }}"
+                        placeholder="Masalan: ish haqi qanday hisoblanadi..."
+                        class="w-full px-4 py-3.5 text-base rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                    >
+                </div>
+
+                <!-- Fayl yuklash maydoni -->
+                <div class="mb-5">
+                    <label for="pdf_files" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer bg-slate-50 hover:bg-blue-50 hover:border-blue-400 transition">
+                        <span class="text-sm font-medium text-blue-600">PDF fayllarni yuklash uchun bosing</span>
+                        <span id="selected-files-label" class="text-xs text-slate-400 mt-1">Bir nechta .pdf fayl tanlash mumkin</span>
+                        <input id="pdf_files" name="pdf_files" type="file" accept=".pdf" multiple class="hidden" onchange="updateFileLabel(this)">
+                    </label>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <label class="inline-flex items-center cursor-pointer text-sm text-slate-600">
+                        <input type="checkbox" name="use_rerank" class="w-4 h-4 text-blue-600 rounded border-slate-300 mr-2" {% if use_rerank %}checked{% endif %}>
+                        Reranker (aniq qayta saralash)
+                    </label>
+
+                    <button type="submit" id="submitBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-7 py-3 rounded-xl transition flex items-center justify-center gap-2">
+                        <span id="btnText">Qidirish</span>
+                        <span id="btnLoader" class="loader hidden"></span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- Yuklangan fayllar ro'yxati va olib tashlash -->
+            {% if uploaded_files %}
+            <div class="mt-7 pt-5 border-t border-slate-100">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                    Yuklangan fayllar ({{ uploaded_files|length }})
+                </p>
+                <div class="space-y-2">
+                    {% for file in uploaded_files %}
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 px-3.5 py-2 rounded-xl">
+                        <div class="truncate pr-3">
+                            <span class="text-sm font-medium text-slate-700">{{ file.name }}</span>
+                            <span class="text-xs text-slate-400 ml-2">({{ file.size_mb }} MB)</span>
+                        </div>
+                        <form method="POST" class="shrink-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_file">
+                            <input type="hidden" name="file_id" value="{{ file.id }}">
+                            <button type="submit" class="text-xs font-medium text-red-600 hover:text-red-800 px-2.5 py-1 rounded-lg hover:bg-red-50 transition">
+                                Olib tashlash
+                            </button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if warnings %}
+        <div class="mt-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+            <p class="font-semibold mb-1">Matnsiz (skanerlangan) sahifalar:</p>
+            <ul class="list-disc list-inside space-y-0.5">
+                {% for fname, pages in warnings.items %}
+                <li><strong>{{ fname }}</strong>: {{ pages|join:", " }}-betlar</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        {% if results is not None %}
+        <div class="mt-7">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base font-bold text-slate-800">Natijalar ({{ results|length }})</h2>
+                <span class="text-xs text-slate-400">{{ search_time }} s</span>
+            </div>
+
+            {% if results %}
+            <div class="space-y-3.5">
+                {% for r in results %}
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 pb-2 border-b border-slate-100">
+                        <div class="text-sm">
+                            <span class="font-bold text-slate-800">#{{ forloop.counter }}</span>
+                            <span class="font-semibold text-slate-700 ml-1">{{ r.file }}</span>
+                            <span class="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full ml-1">{{ r.page }}-bet</span>
+                        </div>
+                        <div class="text-xs">
+                            <span class="bg-emerald-50 text-emerald-700 font-bold px-2.5 py-1 rounded-lg">
+                                {{ r.score }}%
+                            </span>
+                            <span class="text-slate-400 ml-1">(V: {{ r.semantic }}% | K: {{ r.keyword }}%)</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed">{{ r.text }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">
+                Mos keluvchi ma'lumot topilmadi.
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function updateFileLabel(input) {
+            const label = document.getElementById("selected-files-label");
+            if (input.files.length > 0) {
+                label.textContent = input.files.length + " ta fayl tanlandi — Qidirishni bosing";
+                label.classList.add("text-blue-600", "font-medium");
+            }
+        }
+
+        document.getElementById("searchForm").addEventListener("submit", function() {
+            document.getElementById("btnText").textContent = "Qidirilmoqda...";
+            document.getElementById("btnLoader").classList.remove("hidden");
+            document.getElementById("submitBtn").disabled = true;
+            document.getElementById("submitBtn").classList.add("opacity-75");
+        });
+    </script>
+</body>
+</html>
